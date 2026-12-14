@@ -12,7 +12,7 @@ export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://hirin
 
 const TIMEOUT_MS = 15_000
 
-export type ApiErrorKind = 'unauthorized' | 'rate_limited' | 'network' | 'timeout' | 'server' | 'client'
+export type ApiErrorKind = 'unauthorized' | 'forbidden' | 'rate_limited' | 'network' | 'timeout' | 'server' | 'client'
 
 export class ApiError extends Error {
   readonly status: number
@@ -41,9 +41,11 @@ interface RequestOptions {
   /** Attach the bearer token (default true). */
   auth?: boolean
   signal?: AbortSignal
+  /** Override the default 15 s timeout (analytics queries can be slow). */
+  timeoutMs?: number
 }
 
-export async function request<T>(path: string, { method = 'GET', body, auth = true, signal }: RequestOptions = {}): Promise<T> {
+export async function request<T>(path: string, { method = 'GET', body, auth = true, signal, timeoutMs = TIMEOUT_MS }: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (auth) {
@@ -51,7 +53,7 @@ export async function request<T>(path: string, { method = 'GET', body, auth = tr
     if (token) headers.Authorization = `Bearer ${token}`
   }
 
-  const timeout = AbortSignal.timeout(TIMEOUT_MS)
+  const timeout = AbortSignal.timeout(timeoutMs)
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout
 
   let res: Response
@@ -81,6 +83,9 @@ export async function request<T>(path: string, { method = 'GET', body, auth = tr
     }
     if (res.status >= 500) {
       throw new ApiError('server', res.status, 'Something went wrong on our side. Please try again shortly.')
+    }
+    if (res.status === 403) {
+      throw new ApiError('forbidden', 403, serverMessage || 'You don’t have permission to do that.')
     }
     throw new ApiError('client', res.status, serverMessage || 'The request could not be completed.')
   }

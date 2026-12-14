@@ -68,6 +68,10 @@ class AuthStore {
   lastSignOutReason = $state<SignOutReason | null>(null)
 
   user = $derived(this.#session?.user ?? null)
+  /** For transports that can't use the fetch client (Socket.IO handshake). Never log it. */
+  get token() {
+    return this.#session?.token ?? null
+  }
   isAuthenticated = $derived(this.#session !== null)
 
   constructor() {

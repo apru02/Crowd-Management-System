@@ -8,7 +8,7 @@ style-guide page ([`src/pages/BrandGuide.svelte`](../src/pages/BrandGuide.svelte
 
 1. **Clarity over decoration.** Every pixel should help answer “how crowded is it, and is that normal?”
 2. **Calm by default, loud only when it matters.** Neutral surfaces; colour is reserved for actions, status and data.
-3. **Glanceable.** Key numbers are big, tabular, and always shown with context (a delta and a comparison period).
+3. **Glanceable.** Key numbers are big and always shown with context (a delta and a comparison period).
 4. **One system, two themes.** Nothing is designed for light only; every token has a dark value.
 
 ---
@@ -130,7 +130,7 @@ Each class sets size, line-height, weight and tracking together. Don’t combine
 | Class | Size / line | Weight | Tracking | Use |
 | --- | --- | --- | --- | --- |
 | `text-display` | 30 / 36 | 650 | −2.2% | Login headline |
-| `text-metric` | 32 / 40 | 600 | −2% | KPI values (+ `tabular-nums`) |
+| `text-metric` | 32 / 40 | 600 | −2% | KPI values (proportional figures) |
 | `text-title` | 24 / 32 | 600 | −1.7% | Page title — one per page |
 | `text-heading` | 18 / 28 | 600 | −1.2% | Section heading |
 | `text-subheading` | 15 / 22 | 600 | −0.6% | Card title |
@@ -229,7 +229,7 @@ Icons: **Lucide** (`@lucide/svelte`), 16 px in controls, 18–20 px in nav, stro
 - Tables and full-bleed charts use `flush`.
 
 ### KPI card
-Label (`body-sm`, muted) + icon chip (`primary-soft`) → value (`text-metric`, `tabular-nums`) → delta (`caption`, success/danger) + comparison text (“vs yesterday”).
+Label (`body-sm`, muted) + icon chip (`primary-soft`) → value (`text-metric`, proportional figures; `tabular-nums` only in columns, tables and axis ticks) → delta (`caption`, success/danger) + comparison text (“vs yesterday”).
 
 ### Badges
 Pill, 24 px high, `text-caption`. `dot="live"` (pulsing) is **only** for data that updates in real time.

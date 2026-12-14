@@ -14,9 +14,10 @@ class Router {
 
   navigate(to: string, { replace = false }: { replace?: boolean } = {}) {
     if (to === location.pathname + location.search) return
+    const samePage = new URL(to, location.origin).pathname === location.pathname
     history[replace ? 'replaceState' : 'pushState']({}, '', to)
     this.#sync()
-    window.scrollTo(0, 0)
+    if (!samePage) window.scrollTo(0, 0)
   }
 
   #sync() {

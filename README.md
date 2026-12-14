@@ -57,7 +57,8 @@ Import from `src/lib` with the `$lib` alias.
 | Path | Access | Screen |
 | --- | --- | --- |
 | `/login` | Public | Sign in (redirects to `?next=` or `/overview` once signed in) |
-| `/overview` | Signed in | Overview dashboard (placeholder) |
+| `/overview` | Signed in | Overview dashboard: KPIs, occupancy, demographics, busiest times, live activity |
+| `/entries` | Signed in | Crowd entries: paginated visit log with CSV export of the current page |
 | `/design-system` | Dev builds only | Living style guide |
 
 - `POST /api/auth/login` with `{ email, password }` returns `{ token }` (JWT, ~1 h). `401` → `{ errorMessage }`.
@@ -65,10 +66,17 @@ Import from `src/lib` with the `$lib` alias.
 - The app signs out automatically when the token expires or any API call returns `401`.
 - Static hosting needs an SPA fallback: `public/_redirects` (Netlify) and `vercel.json` (Vercel) are included.
 
+Filters (site, date range, page, page size) live in the URL, so every view can be bookmarked or shared. The last site is remembered per browser.
+
 ## Backend
 
 - API base: set `VITE_API_BASE_URL` in `.env`
 - Swagger: https://hiring-dev.internal.kloudspot.com/api-docs/
+- Analytics endpoints are `POST { siteId, fromUtc, toUtc }` (epoch ms). Times are shown in the **site's** time zone, computed from the UTC fields (`entryLocal` in the entry-exit response is actually UTC).
+- The analytics service is slow (3–8 s per call, much slower under parallel load). Calls are queued three at a time, current period first, with a 90 s timeout. Results are cached for 5 minutes, and requests nobody needs any more are aborted.
+- **Live data** uses Socket.IO (`auth: { token }`). The event names aren't in the Swagger spec, so `src/lib/live/events.ts` matches alert and occupancy events by name pattern and payload shape. Confirm the exact names there once known.
+- **Simulator**: `GET /api/sim/start|stop` needs an admin-role account. Standard accounts get `403`, which the header status menu explains.
+- Staging data exists for 16–30 Oct 2026. Ranges with no activity offer a jump to the latest recorded day.
 
 ## Credits
 

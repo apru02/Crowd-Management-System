@@ -113,11 +113,12 @@
   --color-info-fg: var(--color-sky-700);
 
   /* Data visualisation — always in this order */
-  --color-chart-1: var(--color-brand-500);
-  --color-chart-2: oklch(0.585 0.19 274); /* indigo */
-  --color-chart-3: oklch(0.76 0.155 68); /* amber */
-  --color-chart-4: oklch(0.645 0.2 355); /* pink */
-  --color-chart-5: oklch(0.6 0.19 300); /* violet */
+  /* Validated with the dataviz palette checker (lightness band, chroma, CVD, contrast). */
+  --color-chart-1: oklch(0.62 0.12 198); /* teal  #009ba0 */
+  --color-chart-2: oklch(0.585 0.19 274); /* indigo #5c6bea */
+  --color-chart-3: oklch(0.76 0.155 68); /* amber  #f19c29 */
+  --color-chart-4: oklch(0.645 0.2 355); /* pink   #e44b94 */
+  --color-chart-5: oklch(0.6 0.19 300); /* violet #935edf */
   --color-chart-6: var(--color-slate-400); /* "other" / baseline */
   --color-chart-male: var(--color-chart-2);
   --color-chart-female: var(--color-chart-4);
@@ -197,11 +198,11 @@
     --color-info-soft: color-mix(in oklab, var(--color-sky-500) 14%, transparent);
     --color-info-fg: var(--color-sky-300);
 
-    --color-chart-1: var(--color-brand-400);
+    --color-chart-1: oklch(0.69 0.12 197);
     --color-chart-2: oklch(0.68 0.16 274);
-    --color-chart-3: oklch(0.8 0.145 72);
-    --color-chart-4: oklch(0.72 0.17 355);
-    --color-chart-5: oklch(0.7 0.16 300);
+    --color-chart-3: oklch(0.69 0.14 70);
+    --color-chart-4: oklch(0.68 0.17 355);
+    --color-chart-5: oklch(0.66 0.16 300);
     --color-chart-6: var(--color-slate-500);
     --color-chart-grid: oklch(0.285 0.017 256);
     --color-chart-axis: var(--color-slate-400);
