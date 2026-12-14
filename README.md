@@ -8,6 +8,12 @@ Frontend for live and historical crowd analytics: login, overview dashboard (occ
 - TypeScript
 - Tailwind CSS v4 (`@tailwindcss/vite`)
 - Class-based dark mode (`dark:` variant), persisted in `localStorage`, defaults to the OS setting
+- Inter + JetBrains Mono (self-hosted), Lucide icons
+
+## Design system
+
+Brand, colours, type, spacing and component rules: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+Tokens are in `src/app.css`; the app currently opens on a live style-guide page.
 
 ## Getting started
 
@@ -28,9 +34,12 @@ npm run dev
 
 ```
 src/
-  app.css                      Tailwind entry + dark variant + base styles
+  app.css                      Design tokens (Tailwind @theme) + base styles
   App.svelte                   App shell
+  pages/BrandGuide.svelte      Living style guide
   lib/
+    components/brand/          Logo, LogoMark
+    components/ui/             Button, Input, Card, Badge
     components/ThemeToggle.svelte
     stores/theme.svelte.ts     Theme state (light / dark / system)
 ```
