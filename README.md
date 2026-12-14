@@ -71,10 +71,9 @@ Filters (site, date range, page, page size) live in the URL, so every view can b
 ## Backend
 
 - API base: set `VITE_API_BASE_URL` in `.env`
-- Swagger: https://hiring-dev.internal.kloudspot.com/api-docs/
 - Analytics endpoints are `POST { siteId, fromUtc, toUtc }` (epoch ms). Times are shown in the **site's** time zone, computed from the UTC fields (`entryLocal` in the entry-exit response is actually UTC).
 - The analytics service is slow (3–8 s per call, much slower under parallel load). Calls are queued three at a time, current period first, with a 90 s timeout. Results are cached for 5 minutes, and requests nobody needs any more are aborted.
-- **Live data** uses Socket.IO (`auth: { token }`). The event names aren't in the Swagger spec, so `src/lib/live/events.ts` matches alert and occupancy events by name pattern and payload shape. Confirm the exact names there once known.
+- **Live data** uses Socket.IO (`auth: { token }`). The event names aren't in the API spec, so `src/lib/live/events.ts` matches alert and occupancy events by name pattern and payload shape. Confirm the exact names there once known.
 - **Simulator**: `GET /api/sim/start|stop` needs an admin-role account. Standard accounts get `403`, which the header status menu explains.
 - Staging data exists for 16–30 Oct 2026. Ranges with no activity offer a jump to the latest recorded day.
 

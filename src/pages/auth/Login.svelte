@@ -178,12 +178,6 @@
           linear-gradient(to bottom, color-mix(in oklab, var(--color-brand-950) 55%, transparent) 0%, transparent 28%, transparent 42%, color-mix(in oklab, var(--color-brand-950) 82%, transparent) 72%, var(--color-brand-950) 100%);"
       ></div>
 
-      <p class="absolute top-6 right-7 text-caption font-normal text-white/55">
-        Photo by
-        <a class="underline-offset-2 hover:text-white/80 hover:underline" href="https://unsplash.com/photos/obZx1LjKKjc" target="_blank" rel="noopener noreferrer">Timon Studler</a>
-        on Unsplash
-      </p>
-
       <div class="relative max-w-lg p-12 xl:p-14">
         <p class="text-overline text-brand-200 uppercase">Crowd Management System</p>
         <h2 class="mt-3 text-[1.875rem] leading-[2.375rem] font-semibold tracking-[-0.022em] text-balance text-white">
