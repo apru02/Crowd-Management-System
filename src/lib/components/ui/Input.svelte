@@ -5,6 +5,8 @@
   interface Props extends Omit<HTMLInputAttributes, 'size'> {
     label: string
     value?: string
+    /** The underlying <input>, for focus management. */
+    ref?: HTMLInputElement | null
     size?: 'md' | 'lg'
     /** Shown under the field; also marks the field invalid. */
     error?: string
@@ -16,6 +18,7 @@
   let {
     label,
     value = $bindable(''),
+    ref = $bindable(null),
     size = 'md',
     error,
     hint,
@@ -35,6 +38,7 @@
   <div class="relative">
     <input
       id={inputId}
+      bind:this={ref}
       bind:value
       aria-invalid={error ? 'true' : undefined}
       aria-describedby={describedBy}

@@ -13,7 +13,7 @@ Frontend for live and historical crowd analytics: login, overview dashboard (occ
 ## Design system
 
 Brand, colours, type, spacing and component rules: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
-Tokens are in `src/app.css`; the app currently opens on a live style-guide page.
+Tokens are in `src/app.css`; a live style guide is at `/design-system` in development.
 
 ## Getting started
 
@@ -36,17 +36,40 @@ npm run dev
 src/
   app.css                      Design tokens (Tailwind @theme) + base styles
   App.svelte                   App shell
-  pages/BrandGuide.svelte      Living style guide
+  pages/
+    auth/Login.svelte          Sign-in screen
+    Overview.svelte            Dashboard (placeholder)
+    BrandGuide.svelte          Living style guide
   lib/
+    api/                       fetch client + endpoint wrappers
+    router.svelte.ts           History-API router
+    stores/auth.svelte.ts      Session (JWT) state
     components/brand/          Logo, LogoMark
-    components/ui/             Button, Input, Card, Badge
+    components/ui/             Button, Input, Checkbox, Card, Badge, Alert
     components/ThemeToggle.svelte
     stores/theme.svelte.ts     Theme state (light / dark / system)
 ```
 
 Import from `src/lib` with the `$lib` alias.
 
+## Routes & auth
+
+| Path | Access | Screen |
+| --- | --- | --- |
+| `/login` | Public | Sign in (redirects to `?next=` or `/overview` once signed in) |
+| `/overview` | Signed in | Overview dashboard (placeholder) |
+| `/design-system` | Dev builds only | Living style guide |
+
+- `POST /api/auth/login` with `{ email, password }` returns `{ token }` (JWT, ~1 h). `401` → `{ errorMessage }`.
+- The token is kept in `sessionStorage`, or `localStorage` when “Keep me signed in” is ticked. It is sent as `Authorization: Bearer …` and never logged.
+- The app signs out automatically when the token expires or any API call returns `401`.
+- Static hosting needs an SPA fallback: `public/_redirects` (Netlify) and `vercel.json` (Vercel) are included.
+
 ## Backend
 
 - API base: set `VITE_API_BASE_URL` in `.env`
 - Swagger: https://hiring-dev.internal.kloudspot.com/api-docs/
+
+## Credits
+
+- Login photo: [Timon Studler on Unsplash](https://unsplash.com/photos/obZx1LjKKjc), used under the [Unsplash License](https://unsplash.com/license). Stored greyscale, cropped 4:5 and re-encoded as WebP (`src/lib/assets/images/login-crowd.webp`).
