@@ -3,6 +3,7 @@
   import { Bell, X, Inbox } from '@lucide/svelte'
   import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte'
   import AlertItem from './AlertItem.svelte'
+  import { portal } from '$lib/actions/portal'
   import { live } from '$lib/live/live.svelte'
   import { filters } from '$lib/stores/filters.svelte'
 
@@ -53,7 +54,8 @@
 </button>
 
 {#if live.drawerOpen}
-  <div class="fixed inset-0 z-50 flex justify-end">
+  <!-- Portalled: the sticky header uses backdrop-blur, which would trap a fixed overlay inside it. -->
+  <div use:portal class="fixed inset-0 z-50 flex justify-end">
     <button type="button" class="fade-in absolute inset-0 bg-slate-950/30 backdrop-blur-[2px]" aria-label="Close alerts" onclick={() => (live.drawerOpen = false)}></button>
     <div
       bind:this={panel}
