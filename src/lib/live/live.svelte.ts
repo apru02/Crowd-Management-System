@@ -46,6 +46,8 @@ class LiveStore {
   #socket: Socket | null = null
   #pendingAlerts: LiveAlert[] = []
   #pendingOcc: OccupancyUpdate[] = []
+  /** Occupancy events carry zone ids only; alerts carry the names. */
+  #zoneNames = new Map<string, string>()
   #flushTimer: ReturnType<typeof setTimeout> | undefined
   #clock: ReturnType<typeof setInterval> | undefined
 
@@ -135,6 +137,12 @@ class LiveStore {
 
     if (this.#pendingAlerts.length) {
       const incoming = this.#pendingAlerts.sort((a, b) => b.at - a.at)
+      for (const a of incoming) {
+        if (!a.zoneId || !a.zoneName) continue
+        // "Dubai Mall HIGH Zone" → "HIGH Zone": the site is already on screen.
+        const short = a.siteName && a.zoneName.startsWith(a.siteName) ? a.zoneName.slice(a.siteName.length).trim() : ''
+        this.#zoneNames.set(a.zoneId, short || a.zoneName)
+      }
       this.alerts = [...incoming, ...this.alerts].slice(0, MAX_ALERTS)
       this.unread = Math.min(this.unread + incoming.length, 999)
       this.#pendingAlerts = []
@@ -146,9 +154,10 @@ class LiveStore {
         if (!u.siteId) continue
         const cur = next[u.siteId] ?? { count: 0, at: 0, zones: {}, history: [] }
         const zoneKey = u.zoneId ?? u.floor
-        const zones = zoneKey ? { ...cur.zones, [zoneKey]: { count: u.count, name: u.zoneName ?? u.floor } } : cur.zones
-        // Zone/floor updates roll up into the site total; a site-level update is taken as-is.
-        const count = zoneKey ? Object.values(zones).reduce((s, z) => s + z.count, 0) : u.count
+        const name = u.zoneName ?? (u.zoneId && this.#zoneNames.get(u.zoneId)) ?? u.floor ?? cur.zones[zoneKey ?? '']?.name
+        const zones = zoneKey ? { ...cur.zones, [zoneKey]: { count: u.count, name } } : cur.zones
+        // A site total in the payload wins; otherwise zone/floor updates roll up and a site-level update is taken as-is.
+        const count = u.siteCount ?? (zoneKey ? Object.values(zones).reduce((s, z) => s + z.count, 0) : u.count)
         const last = cur.history.at(-1)
         const history =
           last && u.at - last.at < 2_000

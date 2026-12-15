@@ -35,7 +35,10 @@ export interface OccupancyUpdate {
   zoneId?: string
   zoneName?: string
   floor?: string
+  /** The zone's count when a zone is given, otherwise the site's. */
   count: number
+  /** Authoritative site total, when the payload carries one alongside a zone count. */
+  siteCount?: number
 }
 
 type Obj = Record<string, unknown>
@@ -115,17 +118,25 @@ export function toOccupancy(payload: unknown): OccupancyUpdate[] {
     })
   }
 
-  const count = num(pick(o, 'occupancy', 'count', 'current', 'value', 'liveOccupancy', 'people', 'total', 'occupancy.count'))
+  // Observed `live_occupancy` shape: { ts, siteId, siteOccupancy, zoneId, zoneOccupancy, genderCount }.
+  const siteCount = num(pick(o, 'siteOccupancy', 'site_occupancy', 'siteCount'))
+  const zoneCount = num(
+    pick(o, 'zoneOccupancy', 'zone_occupancy', 'occupancy', 'count', 'current', 'value', 'liveOccupancy', 'people', 'total', 'occupancy.count'),
+  )
+  const count = zoneCount ?? siteCount
   if (count === undefined) return []
+  // Only attribute the count to a zone when it is the zone's own number.
+  const zoned = zoneCount !== undefined
   return [
     {
       at,
       siteId,
       siteName,
       count,
-      zoneId: str(pick(o, 'zoneId', 'zone_id', 'zone.zoneId', 'zone.id')),
-      zoneName: str(pick(o, 'zoneName', 'zone_name', 'zone.name')),
-      floor: str(pick(o, 'floor', 'floorId')),
+      siteCount,
+      zoneId: zoned ? str(pick(o, 'zoneId', 'zone_id', 'zone.zoneId', 'zone.id')) : undefined,
+      zoneName: zoned ? str(pick(o, 'zoneName', 'zone_name', 'zone.name')) : undefined,
+      floor: zoned ? str(pick(o, 'floor', 'floorId')) : undefined,
     },
   ]
 }
